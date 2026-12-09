@@ -5,9 +5,6 @@ using System.Reflection.Emit;
 
 namespace HabitTracker.Data;
 
-/// <summary>
-/// Контекст базы данных Entity Framework Core для работы с MySQL.
-/// </summary>
 public class AppDbContext : DbContext
 {
     public DbSet<Role> Roles => Set<Role>();
@@ -26,7 +23,6 @@ public class AppDbContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        // Настраиваем подключение к MySQL только если конфигурация не была передана извне (например, через DI)
         if (!optionsBuilder.IsConfigured)
         {
             optionsBuilder.UseMySQL("server=localhost;database=HabitTrackerCoursework;user=root;password=root;");
@@ -37,13 +33,11 @@ public class AppDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        // --- Настройка сущности Role ---
         modelBuilder.Entity<Role>(entity =>
         {
             entity.HasIndex(r => r.Name).IsUnique();
         });
 
-        // --- Настройка сущности User и связи User -> Role ---
         modelBuilder.Entity<User>(entity =>
         {
             entity.HasIndex(u => u.Login).IsUnique();
@@ -51,10 +45,9 @@ public class AppDbContext : DbContext
             entity.HasOne(u => u.Role)
                   .WithMany(r => r.Users)
                   .HasForeignKey(u => u.RoleId)
-                  .OnDelete(DeleteBehavior.Restrict); // Запрет удаления роли, если есть пользователи
+                  .OnDelete(DeleteBehavior.Restrict);
         });
 
-        // --- Настройка сущности Habit и связи Habit -> User ---
         modelBuilder.Entity<Habit>(entity =>
         {
             entity.Property(h => h.CostPerDay).HasPrecision(10, 2);
@@ -62,28 +55,25 @@ public class AppDbContext : DbContext
             entity.HasOne(h => h.User)
                   .WithMany(u => u.Habits)
                   .HasForeignKey(h => h.UserId)
-                  .OnDelete(DeleteBehavior.Cascade); // Каскадное удаление привычек при удалении пользователя
+                  .OnDelete(DeleteBehavior.Cascade);
         });
 
-        // --- Настройка сущности Relapse и связи Relapse -> Habit ---
         modelBuilder.Entity<Relapse>(entity =>
         {
             entity.HasOne(r => r.Habit)
                   .WithMany(h => h.Relapses)
                   .HasForeignKey(r => r.HabitId)
-                  .OnDelete(DeleteBehavior.Cascade); // Каскадное удаление истории срывов при удалении привычки
+                  .OnDelete(DeleteBehavior.Cascade);
         });
 
-        // --- Настройка сущности UserAchievement и связи UserAchievement -> User ---
         modelBuilder.Entity<UserAchievement>(entity =>
         {
-            // Уникальный составной индекс: один пользователь не может получить одно достижение дважды
             entity.HasIndex(ua => new { ua.UserId, ua.AchievementCode }).IsUnique();
 
             entity.HasOne(ua => ua.User)
                   .WithMany(u => u.Achievements)
                   .HasForeignKey(ua => ua.UserId)
-                  .OnDelete(DeleteBehavior.Cascade); // Каскадное удаление достижений при удалении пользователя
+                  .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

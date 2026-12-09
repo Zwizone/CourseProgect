@@ -4,13 +4,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HabitTracker.Services;
 
-/// <summary>
-/// Сервис геймификации: проверяет прогресс пользователя, выдает новые достижения
-/// и возвращает мотивационные сообщения.
-/// </summary>
 public class AchievementService
 {
-    // Справочник всех доступных в системе достижений
     private static readonly List<(string Code, string Title, string Description)> AvailableAchievements =
     [
         ("FIRST_DAY", "Первый шаг (1 день)", "Вы продержались без вредной привычки 24 часа!"),
@@ -19,7 +14,6 @@ public class AchievementService
         ("SAVE_1000", "Первая тысяча (1000 руб.)", "Вы сэкономили более 1000 рублей на отказе от привычек!")
     ];
 
-    // Набор мотивационных цитат для ежечасных уведомлений в трее
     private static readonly string[] MotivationalQuotes =
     [
         "Каждый день без вредной привычки делает вас сильнее и свободнее!",
@@ -29,17 +23,11 @@ public class AchievementService
         "Дисциплина — это выбор между тем, чего хочется сейчас, и тем, чего хочется больше всего."
     ];
 
-    /// <summary>
-    /// Возвращает случайную мотивационную цитату.
-    /// </summary>
     public string GetRandomQuote()
     {
         return MotivationalQuotes[Random.Shared.Next(MotivationalQuotes.Length)];
     }
 
-    /// <summary>
-    /// Получает список всех разблокированных достижений текущего пользователя.
-    /// </summary>
     public async Task<List<UserAchievement>> GetUserAchievementsAsync()
     {
         var currentUser = SessionManager.CurrentUser;
@@ -60,20 +48,15 @@ public class AchievementService
             .ToListAsync();
     }
 
-    /// <summary>
-    /// Проверяет привычки пользователя, выдает новые достижения и возвращает список только что полученных наград.
-    /// </summary>
     public async Task<List<UserAchievement>> CheckAndUnlockAchievementsAsync(List<Habit> habits)
     {
         var currentUser = SessionManager.CurrentUser;
         if (currentUser is null || habits.Count == 0)
             return [];
 
-        // Вычисляем текущие показатели пользователя
         int maxDaysClean = habits.Max(h => h.DaysClean);
         decimal totalMoneySaved = habits.Sum(h => h.MoneySaved);
 
-        // Определяем, какие коды достижений выполнены на данный момент
         var earnedCodes = new List<string>();
         if (maxDaysClean >= 1) earnedCodes.Add("FIRST_DAY");
         if (maxDaysClean >= 7) earnedCodes.Add("WEEK_CLEAN");
@@ -85,7 +68,6 @@ public class AchievementService
 
         var newlyUnlocked = new List<UserAchievement>();
 
-        // 1. Ветка для гостевого режима (работа в памяти)
         if (SessionManager.IsGuest)
         {
             foreach (string code in earnedCodes)
@@ -112,12 +94,10 @@ public class AchievementService
             return newlyUnlocked;
         }
 
-        // 2. Ветка для зарегистрированных пользователей (сохранение в MySQL)
         try
         {
             await using var context = new AppDbContext();
 
-            // Получаем коды уже открытых достижений пользователя из БД
             var existingCodes = await context.UserAchievements
                 .Where(a => a.UserId == currentUser.Id)
                 .Select(a => a.AchievementCode)
@@ -149,7 +129,6 @@ public class AchievementService
         }
         catch
         {
-            // Игнорируем фоновые ошибки БД при проверке достижений, чтобы не прерывать работу UI
         }
 
         return newlyUnlocked;

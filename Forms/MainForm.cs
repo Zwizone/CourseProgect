@@ -9,21 +9,16 @@ using SkiaSharp;
 
 namespace HabitTracker.Forms;
 
-/// <summary>
-/// Главная форма приложения с трекером привычек, аналитикой, достижениями и админ-панелью.
-/// </summary>
 public partial class MainForm : Form
 {
     private List<Habit> _cachedHabits = [];
-    private readonly System.Windows.Forms.Timer _liveCounterTimer = new() { Interval = 1000 }; // 1 секунда
+    private readonly System.Windows.Forms.Timer _liveCounterTimer = new() { Interval = 1000 };
     private readonly HabitService _habitService = new();
     private readonly AchievementService _achievementService = new();
     private readonly AdminService _adminService = new();
 
-    // Таймер для ежечасных мотивационных уведомлений и фоновой проверки достижений
     private readonly System.Windows.Forms.Timer _motivationTimer = new();
 
-    // Флаг для отличия сворачивания в трей от реального закрытия формы (например, при выходе из аккаунта)
     private bool _isExplicitExit = false;
 
     public MainForm()
@@ -44,9 +39,6 @@ public partial class MainForm : Form
         BindButtonEvents();
     }
 
-    /// <summary>
-    /// Привязывает обработчики нажатий к кнопкам интерфейса.
-    /// </summary>
     private void BindButtonEvents()
     {
         AddHabitButton.Click += AddHabitButton_Click;
@@ -57,9 +49,6 @@ public partial class MainForm : Form
         SaveToDbButton.Click += async (_, _) => await RefreshAllDataAsync(showSyncNotification: true);
     }
 
-    /// <summary>
-    /// Событие загрузки главной формы: применяем ролевую модель и загружаем данные.
-    /// </summary>
     private async void MainForm_Load(object sender, EventArgs e)
     {
         if (SessionManager.CurrentUser is null)
@@ -83,7 +72,6 @@ public partial class MainForm : Form
             return;
         }
 
-        // Запоминаем выделенную строку, чтобы курсор не прыгал каждую секунду
         int selectedRowIndex = HabitsDataGridView.CurrentRow?.Index ?? -1;
 
         HabitsDataGridView.DataSource = _cachedHabits.Select(h => new
@@ -142,7 +130,7 @@ public partial class MainForm : Form
             {
                 Name = "Сэкономлено (₽)",
                 Values = savedAmounts,
-                Fill = new SolidColorPaint(SKColor.Parse("#198754")), // Зеленый цвет успеха
+                Fill = new SolidColorPaint(SKColor.Parse("#198754")),
                 MaxBarWidth = 55,
                 DataLabelsPaint = new SolidColorPaint(SKColors.Black) { SKTypeface = russianFont },
                 DataLabelsSize = 12,
@@ -207,7 +195,6 @@ public partial class MainForm : Form
         {
             int totalRelapses = allRelapses.Count;
 
-            // Группируем срывы по полю Reason и считаем процент от общего количества
             var groupedReasons = allRelapses
                 .GroupBy(r => string.IsNullOrWhiteSpace(r.Reason) ? "Причина не указана" : r.Reason.Trim())
                 .Select(g => new
@@ -231,13 +218,11 @@ public partial class MainForm : Form
             }).ToArray();
         }
     }
-    /// Загружает список пользователей и общую статистику по системе для администратора.
     private async Task RefreshAdminDataAsync()
     {
         if (!SessionManager.IsAdmin)
             return;
 
-        // 1. Заполняем таблицу пользователей
         var users = await _adminService.GetAllUsersAsync();
         UsersDataGridView.DataSource = users.Select(u => new
         {
@@ -252,11 +237,9 @@ public partial class MainForm : Form
         if (UsersDataGridView.Columns["Id"] is not null)
             UsersDataGridView.Columns["Id"]!.Visible = false;
 
-        // 2. Выводим общую сводку по базе данных
         var (totalUsers, totalHabits, mostCommonHabit) = await _adminService.GetGlobalStatisticsAsync();
         AdminGlobalStatsLabel.Text = $"Пользователей: {totalUsers} | Привычек: {totalHabits} | Топ-привычка: {mostCommonHabit}";
     }
-    /// Обработчик кнопки "Заблокировать / Разблокировать пользователя".
     private async void ToggleBlockUserButton_Click(object? sender, EventArgs e)
     {
         if (UsersDataGridView.CurrentRow?.Cells["Id"].Value is not int selectedUserId)
@@ -271,7 +254,6 @@ public partial class MainForm : Form
         if (success)
             await RefreshAdminDataAsync();
     }
-    /// Обработчик кнопки "Назначить администратором".
     private async void PromoteAdminButton_Click(object? sender, EventArgs e)
     {
         if (UsersDataGridView.CurrentRow?.Cells["Id"].Value is not int selectedUserId)
@@ -296,7 +278,6 @@ public partial class MainForm : Form
         if (success)
             await RefreshAdminDataAsync();
     }
-    /// Настраивает видимость и доступность вкладок и кнопок в зависимости от роли пользователя.
     private void ApplyRolePermissions()
     {
         var user = SessionManager.CurrentUser!;
@@ -304,7 +285,6 @@ public partial class MainForm : Form
 
         UserInfoLabel.Text = $"Пользователь: {user.Login} | Роль: {roleName}";
 
-        // 1. Вкладка "Администрирование" видна ТОЛЬКО для Admin
         if (SessionManager.IsAdmin)
         {
             if (!MainTabControl.TabPages.Contains(AdminTabPage))
@@ -316,7 +296,6 @@ public partial class MainForm : Form
                 MainTabControl.TabPages.Remove(AdminTabPage);
         }
 
-        // 2. Ограничения для гостевого режима (Guest)
         if (SessionManager.IsGuest)
         {
             GuestWarningLabel.Visible = true;
@@ -330,21 +309,14 @@ public partial class MainForm : Form
         }
     }
 
-    /// <summary>
-    /// Загружает привычки, проверяет достижения и обновляет таблицы и счетчики на форме.
-    /// </summary>
     private async Task RefreshAllDataAsync(bool showSyncNotification = false)
     {
-        // 1. Один раз загружаем привычки в кэш (для БД или для Guest)
         _cachedHabits = await _habitService.GetUserHabitsAsync();
 
-        // 2. Обновляем таблицу привычек и суммарные счетчики (метод сам заполнит HabitsDataGridView)
         UpdateHabitsGridAndStats();
 
-        // 3. Строим графики по загруженным данным
         UpdateCharts(_cachedHabits);
 
-        // 4. Проверяем новые достижения и показываем уведомление в трее
         var newAchievements = await _achievementService.CheckAndUnlockAchievementsAsync(_cachedHabits);
         if (newAchievements.Count > 0)
         {
@@ -356,7 +328,6 @@ public partial class MainForm : Form
                 ToolTipIcon.Info);
         }
 
-        // 5. Обновляем таблицу полученных достижений
         var allAchievements = await _achievementService.GetUserAchievementsAsync();
         AchievementsDataGridView.DataSource = allAchievements.Select(a => new
         {
@@ -365,7 +336,6 @@ public partial class MainForm : Form
             Дата_получения = a.UnlockedAt.ToString("dd.MM.yyyy HH:mm")
         }).ToList();
 
-        // 6. Сообщение при ручной синхронизации
         if (showSyncNotification)
         {
             MessageBox.Show("Данные успешно синхронизированы с базой данных!", "Синхронизация", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -379,9 +349,6 @@ public partial class MainForm : Form
 
 
 
-    /// <summary>
-    /// Добавление новой привычки через диалоговое окно.
-    /// </summary>
     private async void AddHabitButton_Click(object? sender, EventArgs e)
     {
         var (confirmed, name, cost, minutes) = ShowAddHabitDialog();
@@ -398,9 +365,6 @@ public partial class MainForm : Form
         await RefreshAllDataAsync();
     }
 
-    /// <summary>
-    /// Фиксация срыва по выбранной привычке с вводом причины.
-    /// </summary>
     private async void RelapseButton_Click(object? sender, EventArgs e)
     {
         if (HabitsDataGridView.CurrentRow?.Cells["Id"].Value is not int habitId)
@@ -421,9 +385,6 @@ public partial class MainForm : Form
             await RefreshAllDataAsync();
     }
 
-    /// <summary>
-    /// Удаление выбранной привычки.
-    /// </summary>
     private async void DeleteHabitButton_Click(object? sender, EventArgs e)
     {
         if (HabitsDataGridView.CurrentRow?.Cells["Id"].Value is not int habitId)
@@ -459,7 +420,6 @@ public partial class MainForm : Form
         MainNotifyIcon.ContextMenuStrip = trayMenu;
         MainNotifyIcon.DoubleClick += (_, _) => RestoreFromTray();
 
-        // Таймер срабатывает 1 раз в час (3 600 000 мс)
         _motivationTimer.Interval = 3_600_000;
         _motivationTimer.Tick += async (_, _) => await CheckAchievementsOrMotivateAsync();
         _motivationTimer.Start();
@@ -518,9 +478,6 @@ public partial class MainForm : Form
             MainNotifyIcon.ShowBalloonTip(5000, "💪 Минутка мотивации", quote, ToolTipIcon.None);
         }
     }
-    /// 
-    /// Кнопка выхода из аккаунта (возврат на LoginForm).
-    /// 
     private void LogoutButton_Click(object sender, EventArgs e)
     {
         var result = MessageBox.Show(
