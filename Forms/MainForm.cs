@@ -549,19 +549,19 @@ public partial class MainForm : Form
             MaximizeBox = false,
             MinimizeBox = false
         };
-        var lblName = new Label { Text = "Название привычки:", Left = 20, Top = 15, AutoSize = true };
-        var txtName = new TextBox { Left = 20, Top = 38, Width = 300 };
-        var lblCost = new Label { Text = "Затраты денег в день (руб.):", Left = 20, Top = 72, AutoSize = true };
-        var numCost = new NumericUpDown { Left = 20, Top = 95, Width = 140, Maximum = 100000, DecimalPlaces = 2 };
-        var lblMin = new Label { Text = "Минут в день:", Left = 180, Top = 72, AutoSize = true };
-        var numMin = new NumericUpDown { Left = 180, Top = 95, Width = 140, Maximum = 1440 };
-        var btnOk = new Button { Text = "Добавить", DialogResult = DialogResult.OK, Left = 155, Top = 155, Width = 80, Height = 32 };
-        var btnCancel = new Button { Text = "Отмена", DialogResult = DialogResult.Cancel, Left = 240, Top = 155, Width = 80, Height = 32 };
-        form.Controls.AddRange([lblName, txtName, lblCost, numCost, lblMin, numMin, btnOk, btnCancel]);
-        form.AcceptButton = btnOk;
-        form.CancelButton = btnCancel;
+        var NameLabel = new Label { Text = "Название привычки:", Left = 20, Top = 15, AutoSize = true };
+        var NameTextBox = new TextBox { Left = 20, Top = 38, Width = 300 };
+        var CostLabel = new Label { Text = "Затраты денег в день (руб.):", Left = 20, Top = 72, AutoSize = true };
+        var CostNumericUpDown = new NumericUpDown { Left = 20, Top = 95, Width = 140, Maximum = 100000, DecimalPlaces = 2 };
+        var MinLabel = new Label { Text = "Минут в день:", Left = 180, Top = 72, AutoSize = true };
+        var MinNumericUpDown = new NumericUpDown { Left = 180, Top = 95, Width = 140, Maximum = 1440 };
+        var OkButton = new Button { Text = "Добавить", DialogResult = DialogResult.OK, Left = 155, Top = 155, Width = 80, Height = 32 };
+        var CancelButton = new Button { Text = "Отмена", DialogResult = DialogResult.Cancel, Left = 240, Top = 155, Width = 80, Height = 32 };
+        form.Controls.AddRange([NameLabel, NameTextBox, CostLabel, CostNumericUpDown, MinLabel, MinNumericUpDown, OkButton, CancelButton]);
+        form.AcceptButton = OkButton;
+        form.CancelButton = CancelButton;
         return form.ShowDialog() == DialogResult.OK
-        ? (true, txtName.Text, numCost.Value, (int)numMin.Value)
+        ? (true, NameTextBox.Text, CostNumericUpDown.Value, (int)MinNumericUpDown.Value)
         : (false, string.Empty, 0, 0);
     }
     private static (bool Confirmed, string Reason) ShowRelapseDialog(string habitName)
@@ -575,15 +575,15 @@ public partial class MainForm : Form
             MaximizeBox = false,
             MinimizeBox = false
         };
-        var lblInfo = new Label { Text = "Укажите причину срыва (счетчик дней обнулится):", Left = 20, Top = 15, AutoSize = true };
-        var txtReason = new TextBox { Left = 20, Top = 42, Width = 320, Height = 60, Multiline = true };
-        var btnOk = new Button { Text = "Сбросить счетчик", DialogResult = DialogResult.OK, Left = 135, Top = 125, Width = 120, Height = 32 };
-        var btnCancel = new Button { Text = "Отмена", DialogResult = DialogResult.Cancel, Left = 260, Top = 125, Width = 80, Height = 32 };
-        form.Controls.AddRange([lblInfo, txtReason, btnOk, btnCancel]);
-        form.AcceptButton = btnOk;
-        form.CancelButton = btnCancel;
+        var InfoLabel = new Label { Text = "Укажите причину срыва (счетчик дней обнулится):", Left = 20, Top = 15, AutoSize = true };
+        var ReasonTextBox = new TextBox { Left = 20, Top = 42, Width = 320, Height = 60, Multiline = true };
+        var OkButton = new Button { Text = "Сбросить счетчик", DialogResult = DialogResult.OK, Left = 135, Top = 125, Width = 120, Height = 32 };
+        var CancelButton = new Button { Text = "Отмена", DialogResult = DialogResult.Cancel, Left = 260, Top = 125, Width = 80, Height = 32 };
+        form.Controls.AddRange([InfoLabel, ReasonTextBox, OkButton, CancelButton]);
+        form.AcceptButton = OkButton;
+        form.CancelButton = CancelButton;
         return form.ShowDialog() == DialogResult.OK
-        ? (true, txtReason.Text)
+        ? (true, ReasonTextBox.Text)
         : (false, string.Empty);
     }
 }
