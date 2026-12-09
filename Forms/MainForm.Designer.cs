@@ -18,15 +18,15 @@ partial class MainForm
     private void InitializeComponent()
     {
         components = new System.ComponentModel.Container();
-        LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultLegend skDefaultLegend1 = new LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultLegend();
+        LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultLegend skDefaultLegend3 = new LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultLegend();
         System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
-        LiveChartsCore.Drawing.Padding padding1 = new LiveChartsCore.Drawing.Padding();
-        LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultTooltip skDefaultTooltip1 = new LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultTooltip();
-        LiveChartsCore.Drawing.Padding padding2 = new LiveChartsCore.Drawing.Padding();
-        LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultLegend skDefaultLegend2 = new LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultLegend();
-        LiveChartsCore.Drawing.Padding padding3 = new LiveChartsCore.Drawing.Padding();
-        LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultTooltip skDefaultTooltip2 = new LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultTooltip();
-        LiveChartsCore.Drawing.Padding padding4 = new LiveChartsCore.Drawing.Padding();
+        LiveChartsCore.Drawing.Padding padding5 = new LiveChartsCore.Drawing.Padding();
+        LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultTooltip skDefaultTooltip3 = new LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultTooltip();
+        LiveChartsCore.Drawing.Padding padding6 = new LiveChartsCore.Drawing.Padding();
+        LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultLegend skDefaultLegend4 = new LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultLegend();
+        LiveChartsCore.Drawing.Padding padding7 = new LiveChartsCore.Drawing.Padding();
+        LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultTooltip skDefaultTooltip4 = new LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultTooltip();
+        LiveChartsCore.Drawing.Padding padding8 = new LiveChartsCore.Drawing.Padding();
         TopPanel = new Panel();
         LogoutButton = new Button();
         SaveToDbButton = new Button();
@@ -36,8 +36,8 @@ partial class MainForm
         HabitsTabPage = new TabPage();
         HabitsDataGridView = new DataGridView();
         HabitActionsPanel = new Panel();
-        SummaryStatsLabel = new Label();
         DeleteHabitButton = new Button();
+        SummaryStatsLabel = new Label();
         RelapseButton = new Button();
         AddHabitButton = new Button();
         StatsTabPage = new TabPage();
@@ -48,6 +48,7 @@ partial class MainForm
         AdminTabPage = new TabPage();
         UsersDataGridView = new DataGridView();
         AdminActionsPanel = new Panel();
+        PromoteAdminButton = new Button();
         AdminGlobalStatsLabel = new Label();
         ToggleBlockUserButton = new Button();
         MainNotifyIcon = new NotifyIcon(components);
@@ -67,10 +68,10 @@ partial class MainForm
         // TopPanel
         // 
         TopPanel.BackColor = Color.FromArgb(248, 249, 250);
+        TopPanel.Controls.Add(UserInfoLabel);
         TopPanel.Controls.Add(LogoutButton);
         TopPanel.Controls.Add(SaveToDbButton);
         TopPanel.Controls.Add(GuestWarningLabel);
-        TopPanel.Controls.Add(UserInfoLabel);
         TopPanel.Dock = DockStyle.Top;
         TopPanel.Location = new Point(0, 0);
         TopPanel.Name = "TopPanel";
@@ -170,8 +171,8 @@ partial class MainForm
         // 
         // HabitActionsPanel
         // 
-        HabitActionsPanel.Controls.Add(SummaryStatsLabel);
         HabitActionsPanel.Controls.Add(DeleteHabitButton);
+        HabitActionsPanel.Controls.Add(SummaryStatsLabel);
         HabitActionsPanel.Controls.Add(RelapseButton);
         HabitActionsPanel.Controls.Add(AddHabitButton);
         HabitActionsPanel.Dock = DockStyle.Top;
@@ -179,18 +180,6 @@ partial class MainForm
         HabitActionsPanel.Name = "HabitActionsPanel";
         HabitActionsPanel.Size = new Size(972, 50);
         HabitActionsPanel.TabIndex = 0;
-        // 
-        // SummaryStatsLabel
-        // 
-        SummaryStatsLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        SummaryStatsLabel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-        SummaryStatsLabel.ForeColor = Color.FromArgb(25, 135, 84);
-        SummaryStatsLabel.Location = new Point(520, 14);
-        SummaryStatsLabel.Name = "SummaryStatsLabel";
-        SummaryStatsLabel.Size = new Size(445, 22);
-        SummaryStatsLabel.TabIndex = 3;
-        SummaryStatsLabel.Text = "Сэкономлено: 0 руб. | 0 ч. 0 мин.";
-        SummaryStatsLabel.TextAlign = ContentAlignment.MiddleRight;
         // 
         // DeleteHabitButton
         // 
@@ -203,6 +192,18 @@ partial class MainForm
         DeleteHabitButton.TabIndex = 2;
         DeleteHabitButton.Text = "Удалить";
         DeleteHabitButton.UseVisualStyleBackColor = false;
+        // 
+        // SummaryStatsLabel
+        // 
+        SummaryStatsLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        SummaryStatsLabel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        SummaryStatsLabel.ForeColor = Color.FromArgb(25, 135, 84);
+        SummaryStatsLabel.Location = new Point(520, 14);
+        SummaryStatsLabel.Name = "SummaryStatsLabel";
+        SummaryStatsLabel.Size = new Size(445, 22);
+        SummaryStatsLabel.TabIndex = 3;
+        SummaryStatsLabel.Text = "Сэкономлено: 0 руб. | 0 ч. 0 мин.";
+        SummaryStatsLabel.TextAlign = ContentAlignment.MiddleRight;
         // 
         // RelapseButton
         // 
@@ -244,79 +245,79 @@ partial class MainForm
         // 
         HabitsPieChart.AutoUpdateEnabled = true;
         HabitsPieChart.ChartTheme = null;
-        skDefaultLegend1.AnimationsSpeed = TimeSpan.Parse("00:00:00.1500000");
-        skDefaultLegend1.Content = null;
-        skDefaultLegend1.IsValid = false;
-        skDefaultLegend1.Opacity = 1F;
-        padding1.Bottom = 0F;
-        padding1.Left = 0F;
-        padding1.Right = 0F;
-        padding1.Top = 0F;
-        skDefaultLegend1.Padding = padding1;
-        skDefaultLegend1.RemoveOnCompleted = false;
-        skDefaultLegend1.RotateTransform = 0F;
-        skDefaultLegend1.X = 0F;
-        skDefaultLegend1.Y = 0F;
-        HabitsPieChart.Legend = skDefaultLegend1;
+        skDefaultLegend3.AnimationsSpeed = TimeSpan.Parse("00:00:00.1500000");
+        skDefaultLegend3.Content = null;
+        skDefaultLegend3.IsValid = false;
+        skDefaultLegend3.Opacity = 1F;
+        padding5.Bottom = 0F;
+        padding5.Left = 0F;
+        padding5.Right = 0F;
+        padding5.Top = 0F;
+        skDefaultLegend3.Padding = padding5;
+        skDefaultLegend3.RemoveOnCompleted = false;
+        skDefaultLegend3.RotateTransform = 0F;
+        skDefaultLegend3.X = 0F;
+        skDefaultLegend3.Y = 0F;
+        HabitsPieChart.Legend = skDefaultLegend3;
         HabitsPieChart.Location = new Point(570, 15);
         HabitsPieChart.Name = "HabitsPieChart";
         HabitsPieChart.Size = new Size(405, 495);
         HabitsPieChart.TabIndex = 1;
-        skDefaultTooltip1.AnimationsSpeed = TimeSpan.Parse("00:00:00.1500000");
-        skDefaultTooltip1.Content = null;
-        skDefaultTooltip1.IsValid = false;
-        skDefaultTooltip1.Opacity = 1F;
-        padding2.Bottom = 0F;
-        padding2.Left = 0F;
-        padding2.Right = 0F;
-        padding2.Top = 0F;
-        skDefaultTooltip1.Padding = padding2;
-        skDefaultTooltip1.RemoveOnCompleted = false;
-        skDefaultTooltip1.RotateTransform = 0F;
-        skDefaultTooltip1.Wedge = 10;
-        skDefaultTooltip1.X = 0F;
-        skDefaultTooltip1.Y = 0F;
-        HabitsPieChart.Tooltip = skDefaultTooltip1;
+        skDefaultTooltip3.AnimationsSpeed = TimeSpan.Parse("00:00:00.1500000");
+        skDefaultTooltip3.Content = null;
+        skDefaultTooltip3.IsValid = false;
+        skDefaultTooltip3.Opacity = 1F;
+        padding6.Bottom = 0F;
+        padding6.Left = 0F;
+        padding6.Right = 0F;
+        padding6.Top = 0F;
+        skDefaultTooltip3.Padding = padding6;
+        skDefaultTooltip3.RemoveOnCompleted = false;
+        skDefaultTooltip3.RotateTransform = 0F;
+        skDefaultTooltip3.Wedge = 10;
+        skDefaultTooltip3.X = 0F;
+        skDefaultTooltip3.Y = 0F;
+        HabitsPieChart.Tooltip = skDefaultTooltip3;
         HabitsPieChart.UpdaterThrottler = TimeSpan.Parse("00:00:00.0500000");
         // 
         // MoneyCartesianChart
         // 
         MoneyCartesianChart.AutoUpdateEnabled = true;
         MoneyCartesianChart.ChartTheme = null;
-        skDefaultLegend2.AnimationsSpeed = TimeSpan.Parse("00:00:00.1500000");
-        skDefaultLegend2.Content = null;
-        skDefaultLegend2.IsValid = false;
-        skDefaultLegend2.Opacity = 1F;
-        padding3.Bottom = 0F;
-        padding3.Left = 0F;
-        padding3.Right = 0F;
-        padding3.Top = 0F;
-        skDefaultLegend2.Padding = padding3;
-        skDefaultLegend2.RemoveOnCompleted = false;
-        skDefaultLegend2.RotateTransform = 0F;
-        skDefaultLegend2.X = 0F;
-        skDefaultLegend2.Y = 0F;
-        MoneyCartesianChart.Legend = skDefaultLegend2;
+        skDefaultLegend4.AnimationsSpeed = TimeSpan.Parse("00:00:00.1500000");
+        skDefaultLegend4.Content = null;
+        skDefaultLegend4.IsValid = false;
+        skDefaultLegend4.Opacity = 1F;
+        padding7.Bottom = 0F;
+        padding7.Left = 0F;
+        padding7.Right = 0F;
+        padding7.Top = 0F;
+        skDefaultLegend4.Padding = padding7;
+        skDefaultLegend4.RemoveOnCompleted = false;
+        skDefaultLegend4.RotateTransform = 0F;
+        skDefaultLegend4.X = 0F;
+        skDefaultLegend4.Y = 0F;
+        MoneyCartesianChart.Legend = skDefaultLegend4;
         MoneyCartesianChart.Location = new Point(15, 15);
         MoneyCartesianChart.MatchAxesScreenDataRatio = false;
         MoneyCartesianChart.Name = "MoneyCartesianChart";
         MoneyCartesianChart.Size = new Size(540, 495);
         MoneyCartesianChart.TabIndex = 0;
-        skDefaultTooltip2.AnimationsSpeed = TimeSpan.Parse("00:00:00.1500000");
-        skDefaultTooltip2.Content = null;
-        skDefaultTooltip2.IsValid = false;
-        skDefaultTooltip2.Opacity = 1F;
-        padding4.Bottom = 0F;
-        padding4.Left = 0F;
-        padding4.Right = 0F;
-        padding4.Top = 0F;
-        skDefaultTooltip2.Padding = padding4;
-        skDefaultTooltip2.RemoveOnCompleted = false;
-        skDefaultTooltip2.RotateTransform = 0F;
-        skDefaultTooltip2.Wedge = 10;
-        skDefaultTooltip2.X = 0F;
-        skDefaultTooltip2.Y = 0F;
-        MoneyCartesianChart.Tooltip = skDefaultTooltip2;
+        skDefaultTooltip4.AnimationsSpeed = TimeSpan.Parse("00:00:00.1500000");
+        skDefaultTooltip4.Content = null;
+        skDefaultTooltip4.IsValid = false;
+        skDefaultTooltip4.Opacity = 1F;
+        padding8.Bottom = 0F;
+        padding8.Left = 0F;
+        padding8.Right = 0F;
+        padding8.Top = 0F;
+        skDefaultTooltip4.Padding = padding8;
+        skDefaultTooltip4.RemoveOnCompleted = false;
+        skDefaultTooltip4.RotateTransform = 0F;
+        skDefaultTooltip4.Wedge = 10;
+        skDefaultTooltip4.X = 0F;
+        skDefaultTooltip4.Y = 0F;
+        MoneyCartesianChart.Tooltip = skDefaultTooltip4;
         MoneyCartesianChart.TooltipFindingStrategy = LiveChartsCore.Measure.TooltipFindingStrategy.Automatic;
         MoneyCartesianChart.UpdaterThrottler = TimeSpan.Parse("00:00:00.0500000");
         // 
@@ -372,6 +373,7 @@ partial class MainForm
         // 
         // AdminActionsPanel
         // 
+        AdminActionsPanel.Controls.Add(PromoteAdminButton);
         AdminActionsPanel.Controls.Add(AdminGlobalStatsLabel);
         AdminActionsPanel.Controls.Add(ToggleBlockUserButton);
         AdminActionsPanel.Dock = DockStyle.Top;
@@ -380,13 +382,25 @@ partial class MainForm
         AdminActionsPanel.Size = new Size(972, 50);
         AdminActionsPanel.TabIndex = 0;
         // 
+        // PromoteAdminButton
+        // 
+        PromoteAdminButton.BackColor = Color.FromArgb(13, 110, 253);
+        PromoteAdminButton.FlatStyle = FlatStyle.Flat;
+        PromoteAdminButton.ForeColor = Color.White;
+        PromoteAdminButton.Location = new Point(240, 6);
+        PromoteAdminButton.Name = "PromoteAdminButton";
+        PromoteAdminButton.Size = new Size(215, 36);
+        PromoteAdminButton.TabIndex = 2;
+        PromoteAdminButton.Text = "Назначить администратором";
+        PromoteAdminButton.UseVisualStyleBackColor = false;
+        // 
         // AdminGlobalStatsLabel
         // 
         AdminGlobalStatsLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         AdminGlobalStatsLabel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-        AdminGlobalStatsLabel.Location = new Point(350, 14);
+        AdminGlobalStatsLabel.Location = new Point(461, 15);
         AdminGlobalStatsLabel.Name = "AdminGlobalStatsLabel";
-        AdminGlobalStatsLabel.Size = new Size(615, 22);
+        AdminGlobalStatsLabel.Size = new Size(508, 19);
         AdminGlobalStatsLabel.TabIndex = 1;
         AdminGlobalStatsLabel.Text = "Всего пользователей: 0 | Активных привычек: 0";
         AdminGlobalStatsLabel.TextAlign = ContentAlignment.MiddleRight;
@@ -436,6 +450,7 @@ partial class MainForm
         AdminActionsPanel.ResumeLayout(false);
         ResumeLayout(false);
     }
+
     private Panel TopPanel;
     private Label UserInfoLabel;
     private Label GuestWarningLabel;
@@ -460,4 +475,6 @@ partial class MainForm
     private Button ToggleBlockUserButton;
     private Label AdminGlobalStatsLabel;
     private NotifyIcon MainNotifyIcon;
+    private Button PromoteAdminButton;
+
 }

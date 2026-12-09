@@ -16,9 +16,9 @@ public partial class MainForm : Form
 {
     private List<Habit> _cachedHabits = [];
     private readonly System.Windows.Forms.Timer _liveCounterTimer = new() { Interval = 1000 }; // 1 секунда
-
     private readonly HabitService _habitService = new();
     private readonly AchievementService _achievementService = new();
+    private readonly AdminService _adminService = new();
 
     // Таймер для ежечасных мотивационных уведомлений и фоновой проверки достижений
     private readonly System.Windows.Forms.Timer _motivationTimer = new();
@@ -49,9 +49,11 @@ public partial class MainForm : Form
     /// </summary>
     private void BindButtonEvents()
     {
-        AddHabitButton.Click += btnAddHabit_Click;
-        RelapseButton.Click += btnRelapse_Click;
-        DeleteHabitButton.Click += btnDeleteHabit_Click;
+        AddHabitButton.Click += AddHabitButton_Click;
+        RelapseButton.Click += RelapseButton_Click;
+        DeleteHabitButton.Click += DeleteHabitButton_Click;
+        ToggleBlockUserButton.Click += ToggleBlockUserButton_Click;
+        PromoteAdminButton.Click += PromoteAdminButton_Click;
         SaveToDbButton.Click += async (_, _) => await RefreshAllDataAsync(showSyncNotification: true);
     }
 
@@ -104,6 +106,11 @@ public partial class MainForm : Form
         decimal totalMoney = _cachedHabits.Sum(h => h.MoneySaved);
         double totalHours = Math.Round(_cachedHabits.Sum(h => h.MinutesSaved) / 60.0, 1);
         SummaryStatsLabel.Text = $"Сэкономлено всего: {totalMoney:N2} руб. | {totalHours:N1} ч.";
+
+        foreach (DataGridViewColumn column in HabitsDataGridView.Columns)
+        {
+            column.HeaderText = column.HeaderText.Replace("_", " ");
+        }
     }
 
     private void UpdateCharts(List<Habit> habits)
@@ -224,11 +231,72 @@ public partial class MainForm : Form
             }).ToArray();
         }
     }
+    /// Загружает список пользователей и общую статистику по системе для администратора.
+    private async Task RefreshAdminDataAsync()
+    {
+        if (!SessionManager.IsAdmin)
+            return;
 
+        // 1. Заполняем таблицу пользователей
+        var users = await _adminService.GetAllUsersAsync();
+        UsersDataGridView.DataSource = users.Select(u => new
+        {
+            u.Id,
+            Логин = u.Login,
+            Роль = u.RoleName,
+            Статус = u.IsBlocked ? "Заблокирован" : "Активен",
+            Дата_регистрации = u.CreatedAt.ToString("dd.MM.yyyy HH:mm"),
+            Привычек = u.HabitsCount
+        }).ToList();
 
-    /// <summary>
+        if (UsersDataGridView.Columns["Id"] is not null)
+            UsersDataGridView.Columns["Id"]!.Visible = false;
+
+        // 2. Выводим общую сводку по базе данных
+        var (totalUsers, totalHabits, mostCommonHabit) = await _adminService.GetGlobalStatisticsAsync();
+        AdminGlobalStatsLabel.Text = $"Пользователей: {totalUsers} | Привычек: {totalHabits} | Топ-привычка: {mostCommonHabit}";
+    }
+    /// Обработчик кнопки "Заблокировать / Разблокировать пользователя".
+    private async void ToggleBlockUserButton_Click(object? sender, EventArgs e)
+    {
+        if (UsersDataGridView.CurrentRow?.Cells["Id"].Value is not int selectedUserId)
+        {
+            MessageBox.Show("Выберите пользователя в таблице.", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        var (success, message) = await _adminService.ToggleUserBlockAsync(selectedUserId);
+        MessageBox.Show(message, success ? "Успех" : "Ошибка", MessageBoxButtons.OK, success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+
+        if (success)
+            await RefreshAdminDataAsync();
+    }
+    /// Обработчик кнопки "Назначить администратором".
+    private async void PromoteAdminButton_Click(object? sender, EventArgs e)
+    {
+        if (UsersDataGridView.CurrentRow?.Cells["Id"].Value is not int selectedUserId)
+        {
+            MessageBox.Show("Выберите пользователя в таблице.", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        string login = UsersDataGridView.CurrentRow.Cells["Логин"].Value?.ToString() ?? "пользователю";
+        var confirm = MessageBox.Show(
+            $"Вы действительно хотите выдать права администратора пользователю '{login}'?",
+            "Подтверждение прав",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question);
+
+        if (confirm != DialogResult.Yes)
+            return;
+
+        var (success, message) = await _adminService.PromoteToAdminAsync(selectedUserId);
+        MessageBox.Show(message, success ? "Роль обновлена" : "Ошибка", MessageBoxButtons.OK, success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+
+        if (success)
+            await RefreshAdminDataAsync();
+    }
     /// Настраивает видимость и доступность вкладок и кнопок в зависимости от роли пользователя.
-    /// </summary>
     private void ApplyRolePermissions()
     {
         var user = SessionManager.CurrentUser!;
@@ -252,7 +320,7 @@ public partial class MainForm : Form
         if (SessionManager.IsGuest)
         {
             GuestWarningLabel.Visible = true;
-            GuestWarningLabel.Text = "Демо-режим: данные хранятся только в памяти и не сохраняются в БД.";
+            GuestWarningLabel.Text = "Демо-режим: данные не сохраняются в БД.";
             SaveToDbButton.Enabled = false;
         }
         else
@@ -302,6 +370,11 @@ public partial class MainForm : Form
         {
             MessageBox.Show("Данные успешно синхронизированы с базой данных!", "Синхронизация", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
+        if (SessionManager.IsAdmin)
+        {
+            await RefreshAdminDataAsync();
+        }
+
     }
 
 
@@ -309,7 +382,7 @@ public partial class MainForm : Form
     /// <summary>
     /// Добавление новой привычки через диалоговое окно.
     /// </summary>
-    private async void btnAddHabit_Click(object? sender, EventArgs e)
+    private async void AddHabitButton_Click(object? sender, EventArgs e)
     {
         var (confirmed, name, cost, minutes) = ShowAddHabitDialog();
         if (!confirmed)
@@ -328,7 +401,7 @@ public partial class MainForm : Form
     /// <summary>
     /// Фиксация срыва по выбранной привычке с вводом причины.
     /// </summary>
-    private async void btnRelapse_Click(object? sender, EventArgs e)
+    private async void RelapseButton_Click(object? sender, EventArgs e)
     {
         if (HabitsDataGridView.CurrentRow?.Cells["Id"].Value is not int habitId)
         {
@@ -351,7 +424,7 @@ public partial class MainForm : Form
     /// <summary>
     /// Удаление выбранной привычки.
     /// </summary>
-    private async void btnDeleteHabit_Click(object? sender, EventArgs e)
+    private async void DeleteHabitButton_Click(object? sender, EventArgs e)
     {
         if (HabitsDataGridView.CurrentRow?.Cells["Id"].Value is not int habitId)
         {
@@ -513,6 +586,4 @@ public partial class MainForm : Form
         ? (true, txtReason.Text)
         : (false, string.Empty);
     }
-
-
 }
