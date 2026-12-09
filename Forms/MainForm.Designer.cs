@@ -64,9 +64,6 @@ partial class MainForm
         ((System.ComponentModel.ISupportInitialize)UsersDataGridView).BeginInit();
         AdminActionsPanel.SuspendLayout();
         SuspendLayout();
-        // 
-        // TopPanel
-        // 
         TopPanel.BackColor = Color.FromArgb(248, 249, 250);
         TopPanel.Controls.Add(UserInfoLabel);
         TopPanel.Controls.Add(LogoutButton);
@@ -77,9 +74,6 @@ partial class MainForm
         TopPanel.Name = "TopPanel";
         TopPanel.Size = new Size(1000, 55);
         TopPanel.TabIndex = 0;
-        // 
-        // LogoutButton
-        // 
         LogoutButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         LogoutButton.BackColor = Color.FromArgb(220, 53, 69);
         LogoutButton.FlatStyle = FlatStyle.Flat;
@@ -92,9 +86,6 @@ partial class MainForm
         LogoutButton.Text = "Выйти";
         LogoutButton.UseVisualStyleBackColor = false;
         LogoutButton.Click += LogoutButton_Click;
-        // 
-        // SaveToDbButton
-        // 
         SaveToDbButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         SaveToDbButton.BackColor = Color.FromArgb(25, 135, 84);
         SaveToDbButton.FlatStyle = FlatStyle.Flat;
@@ -106,9 +97,6 @@ partial class MainForm
         SaveToDbButton.TabIndex = 2;
         SaveToDbButton.Text = "Синхронизация БД";
         SaveToDbButton.UseVisualStyleBackColor = false;
-        // 
-        // GuestWarningLabel
-        // 
         GuestWarningLabel.AutoSize = true;
         GuestWarningLabel.Font = new Font("Segoe UI", 9F, FontStyle.Italic);
         GuestWarningLabel.ForeColor = Color.Crimson;
@@ -118,9 +106,6 @@ partial class MainForm
         GuestWarningLabel.TabIndex = 1;
         GuestWarningLabel.Text = "Демо-режим: данные не сохраняются в БД.";
         GuestWarningLabel.Visible = false;
-        // 
-        // UserInfoLabel
-        // 
         UserInfoLabel.AutoSize = true;
         UserInfoLabel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         UserInfoLabel.Location = new Point(15, 18);
@@ -128,9 +113,6 @@ partial class MainForm
         UserInfoLabel.Size = new Size(198, 19);
         UserInfoLabel.TabIndex = 0;
         UserInfoLabel.Text = "Пользователь: — | Роль: —";
-        // 
-        // MainTabControl
-        // 
         MainTabControl.Controls.Add(HabitsTabPage);
         MainTabControl.Controls.Add(StatsTabPage);
         MainTabControl.Controls.Add(AchievementsTabPage);
@@ -142,9 +124,6 @@ partial class MainForm
         MainTabControl.SelectedIndex = 0;
         MainTabControl.Size = new Size(1000, 565);
         MainTabControl.TabIndex = 1;
-        // 
-        // HabitsTabPage
-        // 
         HabitsTabPage.Controls.Add(HabitsDataGridView);
         HabitsTabPage.Controls.Add(HabitActionsPanel);
         HabitsTabPage.Location = new Point(4, 26);
@@ -154,9 +133,6 @@ partial class MainForm
         HabitsTabPage.TabIndex = 0;
         HabitsTabPage.Text = "Мои привычки";
         HabitsTabPage.UseVisualStyleBackColor = true;
-        // 
-        // HabitsDataGridView
-        // 
         HabitsDataGridView.AllowUserToAddRows = false;
         HabitsDataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         HabitsDataGridView.BackgroundColor = Color.White;
@@ -168,9 +144,6 @@ partial class MainForm
         HabitsDataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         HabitsDataGridView.Size = new Size(972, 465);
         HabitsDataGridView.TabIndex = 1;
-        // 
-        // HabitActionsPanel
-        // 
         HabitActionsPanel.Controls.Add(DeleteHabitButton);
         HabitActionsPanel.Controls.Add(SummaryStatsLabel);
         HabitActionsPanel.Controls.Add(RelapseButton);
@@ -180,9 +153,6 @@ partial class MainForm
         HabitActionsPanel.Name = "HabitActionsPanel";
         HabitActionsPanel.Size = new Size(972, 50);
         HabitActionsPanel.TabIndex = 0;
-        // 
-        // DeleteHabitButton
-        // 
         DeleteHabitButton.BackColor = Color.FromArgb(108, 117, 125);
         DeleteHabitButton.FlatStyle = FlatStyle.Flat;
         DeleteHabitButton.ForeColor = Color.White;
@@ -192,9 +162,6 @@ partial class MainForm
         DeleteHabitButton.TabIndex = 2;
         DeleteHabitButton.Text = "Удалить";
         DeleteHabitButton.UseVisualStyleBackColor = false;
-        // 
-        // SummaryStatsLabel
-        // 
         SummaryStatsLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         SummaryStatsLabel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         SummaryStatsLabel.ForeColor = Color.FromArgb(25, 135, 84);
@@ -204,9 +171,6 @@ partial class MainForm
         SummaryStatsLabel.TabIndex = 3;
         SummaryStatsLabel.Text = "Сэкономлено: 0 руб. | 0 ч. 0 мин.";
         SummaryStatsLabel.TextAlign = ContentAlignment.MiddleRight;
-        // 
-        // RelapseButton
-        // 
         RelapseButton.BackColor = Color.FromArgb(255, 193, 7);
         RelapseButton.FlatStyle = FlatStyle.Flat;
         RelapseButton.ForeColor = Color.Black;
@@ -216,9 +180,6 @@ partial class MainForm
         RelapseButton.TabIndex = 1;
         RelapseButton.Text = "Зафиксировать срыв";
         RelapseButton.UseVisualStyleBackColor = false;
-        // 
-        // AddHabitButton
-        // 
         AddHabitButton.BackColor = Color.FromArgb(13, 110, 253);
         AddHabitButton.FlatStyle = FlatStyle.Flat;
         AddHabitButton.ForeColor = Color.White;
@@ -228,9 +189,6 @@ partial class MainForm
         AddHabitButton.TabIndex = 0;
         AddHabitButton.Text = "+ Добавить привычку";
         AddHabitButton.UseVisualStyleBackColor = false;
-        // 
-        // StatsTabPage
-        // 
         StatsTabPage.Controls.Add(HabitsPieChart);
         StatsTabPage.Controls.Add(MoneyCartesianChart);
         StatsTabPage.Location = new Point(4, 26);
@@ -240,9 +198,6 @@ partial class MainForm
         StatsTabPage.TabIndex = 1;
         StatsTabPage.Text = "Статистика и графики";
         StatsTabPage.UseVisualStyleBackColor = true;
-        // 
-        // HabitsPieChart
-        // 
         HabitsPieChart.AutoUpdateEnabled = true;
         HabitsPieChart.ChartTheme = null;
         skDefaultLegend3.AnimationsSpeed = TimeSpan.Parse("00:00:00.1500000");
@@ -279,9 +234,6 @@ partial class MainForm
         skDefaultTooltip3.Y = 0F;
         HabitsPieChart.Tooltip = skDefaultTooltip3;
         HabitsPieChart.UpdaterThrottler = TimeSpan.Parse("00:00:00.0500000");
-        // 
-        // MoneyCartesianChart
-        // 
         MoneyCartesianChart.AutoUpdateEnabled = true;
         MoneyCartesianChart.ChartTheme = null;
         skDefaultLegend4.AnimationsSpeed = TimeSpan.Parse("00:00:00.1500000");
@@ -320,9 +272,6 @@ partial class MainForm
         MoneyCartesianChart.Tooltip = skDefaultTooltip4;
         MoneyCartesianChart.TooltipFindingStrategy = LiveChartsCore.Measure.TooltipFindingStrategy.Automatic;
         MoneyCartesianChart.UpdaterThrottler = TimeSpan.Parse("00:00:00.0500000");
-        // 
-        // AchievementsTabPage
-        // 
         AchievementsTabPage.Controls.Add(AchievementsDataGridView);
         AchievementsTabPage.Location = new Point(4, 26);
         AchievementsTabPage.Name = "AchievementsTabPage";
@@ -331,9 +280,6 @@ partial class MainForm
         AchievementsTabPage.TabIndex = 2;
         AchievementsTabPage.Text = "Достижения";
         AchievementsTabPage.UseVisualStyleBackColor = true;
-        // 
-        // AchievementsDataGridView
-        // 
         AchievementsDataGridView.AllowUserToAddRows = false;
         AchievementsDataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         AchievementsDataGridView.BackgroundColor = Color.White;
@@ -344,9 +290,6 @@ partial class MainForm
         AchievementsDataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         AchievementsDataGridView.Size = new Size(972, 515);
         AchievementsDataGridView.TabIndex = 0;
-        // 
-        // AdminTabPage
-        // 
         AdminTabPage.Controls.Add(UsersDataGridView);
         AdminTabPage.Controls.Add(AdminActionsPanel);
         AdminTabPage.Location = new Point(4, 26);
@@ -356,9 +299,6 @@ partial class MainForm
         AdminTabPage.TabIndex = 3;
         AdminTabPage.Text = "Администрирование";
         AdminTabPage.UseVisualStyleBackColor = true;
-        // 
-        // UsersDataGridView
-        // 
         UsersDataGridView.AllowUserToAddRows = false;
         UsersDataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         UsersDataGridView.BackgroundColor = Color.White;
@@ -370,9 +310,6 @@ partial class MainForm
         UsersDataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         UsersDataGridView.Size = new Size(972, 465);
         UsersDataGridView.TabIndex = 1;
-        // 
-        // AdminActionsPanel
-        // 
         AdminActionsPanel.Controls.Add(PromoteAdminButton);
         AdminActionsPanel.Controls.Add(AdminGlobalStatsLabel);
         AdminActionsPanel.Controls.Add(ToggleBlockUserButton);
@@ -381,9 +318,6 @@ partial class MainForm
         AdminActionsPanel.Name = "AdminActionsPanel";
         AdminActionsPanel.Size = new Size(972, 50);
         AdminActionsPanel.TabIndex = 0;
-        // 
-        // PromoteAdminButton
-        // 
         PromoteAdminButton.BackColor = Color.FromArgb(13, 110, 253);
         PromoteAdminButton.FlatStyle = FlatStyle.Flat;
         PromoteAdminButton.ForeColor = Color.White;
@@ -393,9 +327,6 @@ partial class MainForm
         PromoteAdminButton.TabIndex = 2;
         PromoteAdminButton.Text = "Назначить администратором";
         PromoteAdminButton.UseVisualStyleBackColor = false;
-        // 
-        // AdminGlobalStatsLabel
-        // 
         AdminGlobalStatsLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         AdminGlobalStatsLabel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         AdminGlobalStatsLabel.Location = new Point(461, 15);
@@ -404,9 +335,6 @@ partial class MainForm
         AdminGlobalStatsLabel.TabIndex = 1;
         AdminGlobalStatsLabel.Text = "Всего пользователей: 0 | Активных привычек: 0";
         AdminGlobalStatsLabel.TextAlign = ContentAlignment.MiddleRight;
-        // 
-        // ToggleBlockUserButton
-        // 
         ToggleBlockUserButton.BackColor = Color.FromArgb(220, 53, 69);
         ToggleBlockUserButton.FlatStyle = FlatStyle.Flat;
         ToggleBlockUserButton.ForeColor = Color.White;
@@ -416,16 +344,10 @@ partial class MainForm
         ToggleBlockUserButton.TabIndex = 0;
         ToggleBlockUserButton.Text = "Блокировать / Разблокировать";
         ToggleBlockUserButton.UseVisualStyleBackColor = false;
-        // 
-        // MainNotifyIcon
-        // 
         MainNotifyIcon.BalloonTipTitle = "Трекер привычек";
         MainNotifyIcon.Icon = (Icon)resources.GetObject("MainNotifyIcon.Icon");
         MainNotifyIcon.Text = "Трекер вредных привычек";
         MainNotifyIcon.Visible = true;
-        // 
-        // MainForm
-        // 
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(1000, 620);

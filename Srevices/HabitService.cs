@@ -4,22 +4,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HabitTracker.Services;
 
-/// <summary>
-/// Сервис для управления привычками, фиксации срывов и расчета сэкономленных ресурсов.
-/// Автоматически переключается между MySQL (для User/Admin) и оперативной памятью (для Guest).
-/// </summary>
 public class HabitService
 {
-    /// <summary>
-    /// Получает список всех привычек текущего пользователя вместе с историей срывов.
-    /// </summary>
     public async Task<List<Habit>> GetUserHabitsAsync()
     {
         var currentUser = SessionManager.CurrentUser;
         if (currentUser is null)
             return [];
 
-        // Для гостя возвращаем локальный список из оперативной памяти
         if (SessionManager.IsGuest)
         {
             return currentUser.Habits.ToList();
@@ -33,9 +25,6 @@ public class HabitService
             .ToListAsync();
     }
 
-    /// <summary>
-    /// Добавляет новую привычку с базовой валидацией входных данных.
-    /// </summary>
     public async Task<(bool Success, string Message)> AddHabitAsync(
         string name,
         decimal costPerDay,
@@ -46,7 +35,6 @@ public class HabitService
         if (currentUser is null)
             return (false, "Пользователь не авторизован.");
 
-        // 1. Валидация ввода
         name = name?.Trim() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(name) || name.Length < 2)
             return (false, "Название привычки должно содержать минимум 2 символа.");
@@ -70,7 +58,6 @@ public class HabitService
             MinutesPerDay = minutesPerDay
         };
 
-        // 2. Ветка для гостевого режима (сохранение только в памяти)
         if (SessionManager.IsGuest)
         {
             int nextId = currentUser.Habits.Count > 0
@@ -83,7 +70,6 @@ public class HabitService
             return (true, "Привычка добавлена в демо-режим (в оперативную память).");
         }
 
-        // 3. Ветка для зарегистрированных пользователей (сохранение в MySQL)
         try
         {
             await using var context = new AppDbContext();
@@ -98,10 +84,6 @@ public class HabitService
         }
     }
 
-    /// <summary>
-    /// Фиксирует срыв: записывает причину и количество продержавшихся дней в историю Relapses,
-    /// после чего сбрасывает StartDate привычки на текущее время.
-    /// </summary>
     public async Task<(bool Success, string Message)> RecordRelapseAsync(int habitId, string? reason)
     {
         var currentUser = SessionManager.CurrentUser;
@@ -112,7 +94,6 @@ public class HabitService
             ? "Причина не указана"
             : reason.Trim();
 
-        // 1. Ветка для гостевого режима (работа в памяти)
         if (SessionManager.IsGuest)
         {
             var guestHabit = currentUser.Habits.FirstOrDefault(h => h.Id == habitId);
@@ -130,13 +111,11 @@ public class HabitService
                 DaysLasted = daysLasted
             });
 
-            // Сбрасываем счетчик на текущее время
             guestHabit.StartDate = DateTime.Now;
 
             return (true, $"Срыв зафиксирован (вы продержались {daysLasted} дн.). Счетчик сброшен.");
         }
 
-        // 2. Ветка для MySQL
         try
         {
             await using var context = new AppDbContext();
@@ -159,7 +138,6 @@ public class HabitService
 
             context.Relapses.Add(relapse);
 
-            // Сбрасываем дату начала воздержания
             habit.StartDate = DateTime.Now;
 
             await context.SaveChangesAsync();
@@ -172,7 +150,6 @@ public class HabitService
         }
     }
 
-    /// Удаляет привычку (вместе с историей срывов за счет каскадного удаления).
     public async Task<(bool Success, string Message)> DeleteHabitAsync(int habitId)
     {
         var currentUser = SessionManager.CurrentUser;
@@ -209,8 +186,6 @@ public class HabitService
         }
     }
 
-    /// Асинхронно рассчитывает суммарно сэкономленные деньги (в рублях) и время (в часах)
-    /// по всем активным привычкам текущего пользователя.
     public async Task<(decimal TotalMoneySaved, double TotalHoursSaved)> CalculateTotalSavingsAsync()
     {
         var habits = await GetUserHabitsAsync();

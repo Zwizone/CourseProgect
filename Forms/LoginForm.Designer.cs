@@ -24,9 +24,6 @@ partial class LoginForm
         this.RegisterButton = new Button();
         GuestButton = new Button();
         SuspendLayout();
-        // 
-        // lblTitle
-        // 
         TitleLabel.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
         TitleLabel.ForeColor = Color.FromArgb(33, 37, 41);
         TitleLabel.Location = new Point(30, 25);
@@ -35,9 +32,6 @@ partial class LoginForm
         TitleLabel.TabIndex = 0;
         TitleLabel.Text = "Трекер вредных привычек";
         TitleLabel.TextAlign = ContentAlignment.MiddleCenter;
-        // 
-        // lblLogin
-        // 
         LoginLabel.AutoSize = true;
         LoginLabel.Font = new Font("Segoe UI", 10F);
         LoginLabel.Location = new Point(40, 80);
@@ -45,17 +39,11 @@ partial class LoginForm
         LoginLabel.Size = new Size(50, 19);
         LoginLabel.TabIndex = 1;
         LoginLabel.Text = "Логин:";
-        // 
-        // txtLogin
-        // 
         LoginTextBox.Font = new Font("Segoe UI", 11F);
         LoginTextBox.Location = new Point(40, 103);
         LoginTextBox.Name = "txtLogin";
         LoginTextBox.Size = new Size(320, 27);
         LoginTextBox.TabIndex = 2;
-        // 
-        // lblPassword
-        // 
         PasswordLabel.AutoSize = true;
         PasswordLabel.Font = new Font("Segoe UI", 10F);
         PasswordLabel.Location = new Point(40, 145);
@@ -63,18 +51,12 @@ partial class LoginForm
         PasswordLabel.Size = new Size(59, 19);
         PasswordLabel.TabIndex = 3;
         PasswordLabel.Text = "Пароль:";
-        // 
-        // txtPassword
-        // 
         PasswordTextBox.Font = new Font("Segoe UI", 11F);
         PasswordTextBox.Location = new Point(40, 168);
         PasswordTextBox.Name = "txtPassword";
         PasswordTextBox.Size = new Size(320, 27);
         PasswordTextBox.TabIndex = 4;
         PasswordTextBox.UseSystemPasswordChar = true;
-        // 
-        // btnLogin
-        // 
         LoginButton.BackColor = Color.FromArgb(25, 135, 84);
         LoginButton.FlatStyle = FlatStyle.Flat;
         LoginButton.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
@@ -86,9 +68,6 @@ partial class LoginForm
         LoginButton.Text = "Войти";
         LoginButton.UseVisualStyleBackColor = false;
         LoginButton.Click += btnLogin_Click;
-        // 
-        // RegisterButton
-        // 
         this.RegisterButton.BackColor = Color.FromArgb(13, 110, 253);
         this.RegisterButton.FlatStyle = FlatStyle.Flat;
         this.RegisterButton.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
@@ -100,9 +79,6 @@ partial class LoginForm
         this.RegisterButton.Text = "Регистрация";
         this.RegisterButton.UseVisualStyleBackColor = false;
         this.RegisterButton.Click += btnRegister_Click;
-        // 
-        // GuestButton
-        // 
         GuestButton.BackColor = Color.FromArgb(108, 117, 125);
         GuestButton.FlatStyle = FlatStyle.Flat;
         GuestButton.Font = new Font("Segoe UI", 10F);
@@ -114,9 +90,6 @@ partial class LoginForm
         GuestButton.Text = "Войти как гость (Демо-режим)";
         GuestButton.UseVisualStyleBackColor = false;
         GuestButton.Click += btnGuest_Click;
-        // 
-        // LoginForm
-        // 
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.White;

@@ -3,9 +3,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HabitTracker.Services;
 
-/// <summary>
-/// DTO-модель для удобного отображения информации о пользователе в таблице администратора.
-/// </summary>
 public record UserAdminDto(
     int Id,
     string Login,
@@ -15,14 +12,8 @@ public record UserAdminDto(
     int HabitsCount
 );
 
-/// <summary>
-/// Сервис управления пользователями и получения общей аналитики по системе для роли Admin.
-/// </summary>
 public class AdminService
 {
-    /// <summary>
-    /// Асинхронно загружает список всех зарегистрированных пользователей с их ролями и количеством привычек.
-    /// </summary>
     public async Task<List<UserAdminDto>> GetAllUsersAsync()
     {
         await using var context = new AppDbContext();
@@ -42,9 +33,6 @@ public class AdminService
             .ToListAsync();
     }
 
-    /// <summary>
-    /// Переключает статус блокировки пользователя (IsBlocked) в базе данных.
-    /// </summary>
     public async Task<(bool Success, string Message)> ToggleUserBlockAsync(int targetUserId)
     {
         if (!SessionManager.IsAdmin)
@@ -73,9 +61,6 @@ public class AdminService
         }
     }
 
-    /// <summary>
-    /// Назначает выбранному пользователю роль 'Admin'.
-    /// </summary>
     public async Task<(bool Success, string Message)> PromoteToAdminAsync(int targetUserId)
     {
         if (!SessionManager.IsAdmin)
@@ -110,9 +95,6 @@ public class AdminService
         }
     }
 
-    /// <summary>
-    /// Собирает общую статистику по базе данных: количество пользователей и самую популярную вредную привычку.
-    /// </summary>
     public async Task<(int TotalUsers, int TotalHabits, string MostCommonHabit)> GetGlobalStatisticsAsync()
     {
         await using var context = new AppDbContext();
@@ -120,7 +102,6 @@ public class AdminService
         int totalUsers = await context.Users.CountAsync();
         int totalHabits = await context.Habits.CountAsync();
 
-        // Группируем привычки по названию (без учета регистра и лишних пробелов) и находим самую частую
         var habitNames = await context.Habits
             .Select(h => h.Name)
             .ToListAsync();
