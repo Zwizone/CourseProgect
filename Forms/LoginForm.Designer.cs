@@ -13,8 +13,6 @@ partial class LoginForm
         base.Dispose(disposing);
     }
 
-    #region Windows Form Designer generated code
-
     private void InitializeComponent()
     {
         TitleLabel = new Label();
@@ -139,8 +137,6 @@ partial class LoginForm
         ResumeLayout(false);
         PerformLayout();
     }
-
-    #endregion
 
     private Label TitleLabel;
     private Label LoginLabel;
