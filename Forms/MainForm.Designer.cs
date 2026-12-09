@@ -15,8 +15,6 @@ partial class MainForm
         base.Dispose(disposing);
     }
 
-    #region Windows Form Designer generated code
-
     private void InitializeComponent()
     {
         components = new System.ComponentModel.Container();
@@ -92,6 +90,7 @@ partial class MainForm
         LogoutButton.TabIndex = 3;
         LogoutButton.Text = "Выйти";
         LogoutButton.UseVisualStyleBackColor = false;
+        LogoutButton.Click += LogoutButton_Click;
         // 
         // SaveToDbButton
         // 
@@ -247,7 +246,7 @@ partial class MainForm
         HabitsPieChart.ChartTheme = null;
         skDefaultLegend1.AnimationsSpeed = TimeSpan.Parse("00:00:00.1500000");
         skDefaultLegend1.Content = null;
-        skDefaultLegend1.IsValid = true;
+        skDefaultLegend1.IsValid = false;
         skDefaultLegend1.Opacity = 1F;
         padding1.Bottom = 0F;
         padding1.Left = 0F;
@@ -265,7 +264,7 @@ partial class MainForm
         HabitsPieChart.TabIndex = 1;
         skDefaultTooltip1.AnimationsSpeed = TimeSpan.Parse("00:00:00.1500000");
         skDefaultTooltip1.Content = null;
-        skDefaultTooltip1.IsValid = true;
+        skDefaultTooltip1.IsValid = false;
         skDefaultTooltip1.Opacity = 1F;
         padding2.Bottom = 0F;
         padding2.Left = 0F;
@@ -286,7 +285,7 @@ partial class MainForm
         MoneyCartesianChart.ChartTheme = null;
         skDefaultLegend2.AnimationsSpeed = TimeSpan.Parse("00:00:00.1500000");
         skDefaultLegend2.Content = null;
-        skDefaultLegend2.IsValid = true;
+        skDefaultLegend2.IsValid = false;
         skDefaultLegend2.Opacity = 1F;
         padding3.Bottom = 0F;
         padding3.Left = 0F;
@@ -305,7 +304,7 @@ partial class MainForm
         MoneyCartesianChart.TabIndex = 0;
         skDefaultTooltip2.AnimationsSpeed = TimeSpan.Parse("00:00:00.1500000");
         skDefaultTooltip2.Content = null;
-        skDefaultTooltip2.IsValid = true;
+        skDefaultTooltip2.IsValid = false;
         skDefaultTooltip2.Opacity = 1F;
         padding4.Bottom = 0F;
         padding4.Left = 0F;
@@ -437,7 +436,6 @@ partial class MainForm
         AdminActionsPanel.ResumeLayout(false);
         ResumeLayout(false);
     }
-    #endregion
     private Panel TopPanel;
     private Label UserInfoLabel;
     private Label GuestWarningLabel;
