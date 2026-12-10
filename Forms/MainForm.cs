@@ -12,6 +12,7 @@ namespace HabitTracker.Forms;
 public partial class MainForm : Form
 {
     private List<Habit> _cachedHabits = [];
+    private List<UserAdminDto> _cachedUsers = [];
     private readonly System.Windows.Forms.Timer _liveCounterTimer = new() { Interval = 1000 };
     private readonly HabitService _habitService = new();
     private readonly AchievementService _achievementService = new();
@@ -35,6 +36,12 @@ public partial class MainForm : Form
                 HabitsPieChart.Invalidate();
             }
         };
+        SortHabitsComboBox.SelectedIndex = 0;
+        SearchHabitTextBox.TextChanged += (_, _) => UpdateHabitsGridAndStats();
+        SortHabitsComboBox.SelectedIndexChanged += (_, _) => UpdateHabitsGridAndStats();
+        FilterUserRoleComboBox.SelectedIndex = 0;
+        SearchUserTextBox.TextChanged += (_, _) => UpdateUsersGrid();
+        FilterUserRoleComboBox.SelectedIndexChanged += (_, _) => UpdateUsersGrid();
         SetupTrayAndTimer();
         BindButtonEvents();
     }
@@ -72,9 +79,26 @@ public partial class MainForm : Form
             return;
         }
 
-        int selectedRowIndex = HabitsDataGridView.CurrentRow?.Index ?? -1;
+        IEnumerable<Habit> query = _cachedHabits;
+        string searchText = SearchHabitTextBox?.Text.Trim() ?? string.Empty;
 
-        HabitsDataGridView.DataSource = _cachedHabits.Select(h => new
+        if (!string.IsNullOrEmpty(searchText))
+            query = query.Where(h => h.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase));
+
+        query = (SortHabitsComboBox?.SelectedIndex ?? 0) switch
+        {
+            0 => query.OrderByDescending(h => h.StartDate),
+            1 => query.OrderBy(h => h.StartDate),
+            2 => query.OrderByDescending(h => h.DaysClean),
+            3 => query.OrderByDescending(h => h.MoneySaved),
+            4 => query.OrderBy(h => h.Name),
+            _ => query
+        };
+
+        var filteredList = query.ToList();
+        int? selectedHabitId = HabitsDataGridView.CurrentRow?.Cells["Id"].Value as int?;
+
+        HabitsDataGridView.DataSource = filteredList.Select(h => new
         {
             h.Id,
             Привычка = h.Name,
@@ -88,18 +112,26 @@ public partial class MainForm : Form
         if (HabitsDataGridView.Columns["Id"] is not null)
             HabitsDataGridView.Columns["Id"]!.Visible = false;
 
-        if (selectedRowIndex >= 0 && selectedRowIndex < HabitsDataGridView.Rows.Count)
-            HabitsDataGridView.Rows[selectedRowIndex].Selected = true;
+        foreach (DataGridViewColumn column in HabitsDataGridView.Columns)
+            column.HeaderText = column.HeaderText.Replace("_", " ");
+
+        if (selectedHabitId.HasValue)
+        {
+            foreach (DataGridViewRow row in HabitsDataGridView.Rows)
+            {
+                if (row.Cells["Id"].Value is int id && id == selectedHabitId.Value)
+                {
+                    row.Selected = true;
+                    break;
+                }
+            }
+        }
 
         decimal totalMoney = _cachedHabits.Sum(h => h.MoneySaved);
         double totalHours = Math.Round(_cachedHabits.Sum(h => h.MinutesSaved) / 60.0, 1);
         SummaryStatsLabel.Text = $"Сэкономлено всего: {totalMoney:N2} руб. | {totalHours:N1} ч.";
-
-        foreach (DataGridViewColumn column in HabitsDataGridView.Columns)
-        {
-            column.HeaderText = column.HeaderText.Replace("_", " ");
-        }
     }
+
 
     private void UpdateCharts(List<Habit> habits)
     {
@@ -223,8 +255,30 @@ public partial class MainForm : Form
         if (!SessionManager.IsAdmin)
             return;
 
-        var users = await _adminService.GetAllUsersAsync();
-        UsersDataGridView.DataSource = users.Select(u => new
+        _cachedUsers = await _adminService.GetAllUsersAsync();
+        UpdateUsersGrid();
+
+        var (totalUsers, totalHabits, mostCommonHabit) = await _adminService.GetGlobalStatisticsAsync();
+        AdminGlobalStatsLabel.Text = $"Пользователей: {totalUsers} | Привычек: {totalHabits} | Топ-привычка: {mostCommonHabit}";
+    }
+
+    private void UpdateUsersGrid()
+    {
+        IEnumerable<UserAdminDto> query = _cachedUsers;
+        string searchLogin = SearchUserTextBox?.Text.Trim() ?? string.Empty;
+
+        if (!string.IsNullOrEmpty(searchLogin))
+            query = query.Where(u => u.Login.Contains(searchLogin, StringComparison.OrdinalIgnoreCase));
+
+        query = (FilterUserRoleComboBox?.SelectedIndex ?? 0) switch
+        {
+            1 => query.Where(u => u.RoleName == "User"),
+            2 => query.Where(u => u.RoleName == "Admin"),
+            3 => query.Where(u => u.IsBlocked),
+            _ => query
+        };
+
+        UsersDataGridView.DataSource = query.Select(u => new
         {
             u.Id,
             Логин = u.Login,
@@ -237,9 +291,10 @@ public partial class MainForm : Form
         if (UsersDataGridView.Columns["Id"] is not null)
             UsersDataGridView.Columns["Id"]!.Visible = false;
 
-        var (totalUsers, totalHabits, mostCommonHabit) = await _adminService.GetGlobalStatisticsAsync();
-        AdminGlobalStatsLabel.Text = $"Пользователей: {totalUsers} | Привычек: {totalHabits} | Топ-привычка: {mostCommonHabit}";
+        foreach (DataGridViewColumn column in UsersDataGridView.Columns)
+            column.HeaderText = column.HeaderText.Replace("_", " ");
     }
+
     private async void ToggleBlockUserButton_Click(object? sender, EventArgs e)
     {
         if (UsersDataGridView.CurrentRow?.Cells["Id"].Value is not int selectedUserId)
@@ -298,13 +353,11 @@ public partial class MainForm : Form
 
         if (SessionManager.IsGuest)
         {
-            GuestWarningLabel.Visible = true;
-            GuestWarningLabel.Text = "Демо-режим: данные не сохраняются в БД.";
             SaveToDbButton.Enabled = false;
+            SaveToDbButton.Visible = false;
         }
         else
         {
-            GuestWarningLabel.Visible = false;
             SaveToDbButton.Enabled = true;
         }
     }
@@ -543,4 +596,57 @@ public partial class MainForm : Form
         ? (true, ReasonTextBox.Text)
         : (false, string.Empty);
     }
+
+    private async void ExportReportButton_Click(object sender, EventArgs e)
+    {
+        if (!SessionManager.IsAdmin)
+        {
+            MessageBox.Show("Доступ запрещен. Экспорт отчетов доступен только администратору.", "Ошибка доступа", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        using var saveDialog = new SaveFileDialog
+        {
+            Title = "Сохранить PDF-отчет администратора",
+            Filter = "PDF документы|*.pdf",
+            FileName = $"HabitTracker_Report_{DateTime.Now:yyyyMMdd_HHmm}.pdf",
+            DefaultExt = "pdf"
+        };
+
+        if (saveDialog.ShowDialog() != DialogResult.OK)
+            return;
+
+        try
+        {
+            ExportReportButton.Enabled = false;
+            Cursor = Cursors.WaitCursor;
+
+            await _adminService.ExportPdfReportAsync(saveDialog.FileName);
+
+            var openResult = MessageBox.Show(
+                "PDF-отчет успешно сформирован!\nОткрыть созданный документ сейчас?",
+                "Экспорт завершен",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Information);
+
+            if (openResult == DialogResult.Yes)
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = saveDialog.FileName,
+                    UseShellExecute = true
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Ошибка при создании PDF-отчета: {ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            ExportReportButton.Enabled = SessionManager.IsAdmin;
+            Cursor = Cursors.Default;
+        }
+    }
+
 }
