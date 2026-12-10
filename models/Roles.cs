@@ -4,9 +4,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace HabitTracker.Models;
 
-/// <summary>
-/// Роль пользователя в системе (Guest, User, Admin).
-/// </summary>
 [Table("Roles")]
 public class Role
 {
@@ -17,6 +14,5 @@ public class Role
     [MaxLength(50)]
     public string Name { get; set; } = string.Empty;
 
-    // Навигационное свойство: список пользователей с этой ролью
     public virtual ICollection<User> Users { get; set; } = [];
 }

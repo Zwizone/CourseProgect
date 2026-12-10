@@ -21,108 +21,114 @@ partial class LoginForm
         PasswordLabel = new Label();
         PasswordTextBox = new TextBox();
         LoginButton = new Button();
-        this.RegisterButton = new Button();
+        RegisterButton = new Button();
         GuestButton = new Button();
         SuspendLayout();
         // 
-        // lblTitle
+        // TitleLabel
         // 
         TitleLabel.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
         TitleLabel.ForeColor = Color.FromArgb(33, 37, 41);
         TitleLabel.Location = new Point(30, 25);
-        TitleLabel.Name = "lblTitle";
+        TitleLabel.Name = "TitleLabel";
         TitleLabel.Size = new Size(340, 35);
         TitleLabel.TabIndex = 0;
         TitleLabel.Text = "Трекер вредных привычек";
         TitleLabel.TextAlign = ContentAlignment.MiddleCenter;
         // 
-        // lblLogin
+        // LoginLabel
         // 
         LoginLabel.AutoSize = true;
         LoginLabel.Font = new Font("Segoe UI", 10F);
         LoginLabel.Location = new Point(40, 80);
-        LoginLabel.Name = "lblLogin";
+        LoginLabel.Name = "LoginLabel";
         LoginLabel.Size = new Size(50, 19);
         LoginLabel.TabIndex = 1;
         LoginLabel.Text = "Логин:";
         // 
-        // txtLogin
+        // LoginTextBox
         // 
         LoginTextBox.Font = new Font("Segoe UI", 11F);
         LoginTextBox.Location = new Point(40, 103);
-        LoginTextBox.Name = "txtLogin";
+        LoginTextBox.Name = "LoginTextBox";
         LoginTextBox.Size = new Size(320, 27);
         LoginTextBox.TabIndex = 2;
         // 
-        // lblPassword
+        // PasswordLabel
         // 
         PasswordLabel.AutoSize = true;
         PasswordLabel.Font = new Font("Segoe UI", 10F);
         PasswordLabel.Location = new Point(40, 145);
-        PasswordLabel.Name = "lblPassword";
+        PasswordLabel.Name = "PasswordLabel";
         PasswordLabel.Size = new Size(59, 19);
         PasswordLabel.TabIndex = 3;
         PasswordLabel.Text = "Пароль:";
         // 
-        // txtPassword
+        // PasswordTextBox
         // 
         PasswordTextBox.Font = new Font("Segoe UI", 11F);
         PasswordTextBox.Location = new Point(40, 168);
-        PasswordTextBox.Name = "txtPassword";
+        PasswordTextBox.Name = "PasswordTextBox";
         PasswordTextBox.Size = new Size(320, 27);
         PasswordTextBox.TabIndex = 4;
         PasswordTextBox.UseSystemPasswordChar = true;
         // 
-        // btnLogin
+        // LoginButton
         // 
-        LoginButton.BackColor = Color.FromArgb(25, 135, 84);
+        LoginButton.BackColor = Color.FromArgb(220, 53, 69);
+        LoginButton.FlatAppearance.BorderColor = Color.FromArgb(246, 0, 24);
+        LoginButton.FlatAppearance.BorderSize = 0;
         LoginButton.FlatStyle = FlatStyle.Flat;
         LoginButton.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-        LoginButton.ForeColor = Color.White;
+        LoginButton.ForeColor = Color.Black;
         LoginButton.Location = new Point(40, 218);
-        LoginButton.Name = "btnLogin";
+        LoginButton.Name = "LoginButton";
         LoginButton.Size = new Size(155, 38);
         LoginButton.TabIndex = 5;
         LoginButton.Text = "Войти";
         LoginButton.UseVisualStyleBackColor = false;
-        LoginButton.Click += btnLogin_Click;
+        LoginButton.Click += LoginButton_Click;
         // 
         // RegisterButton
         // 
-        this.RegisterButton.BackColor = Color.FromArgb(13, 110, 253);
-        this.RegisterButton.FlatStyle = FlatStyle.Flat;
-        this.RegisterButton.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-        this.RegisterButton.ForeColor = Color.White;
-        this.RegisterButton.Location = new Point(205, 218);
-        this.RegisterButton.Name = "RegisterButton";
-        this.RegisterButton.Size = new Size(155, 38);
-        this.RegisterButton.TabIndex = 6;
-        this.RegisterButton.Text = "Регистрация";
-        this.RegisterButton.UseVisualStyleBackColor = false;
-        this.RegisterButton.Click += btnRegister_Click;
+        RegisterButton.BackColor = Color.FromArgb(255, 164, 0);
+        RegisterButton.FlatAppearance.BorderColor = Color.FromArgb(255, 164, 0);
+        RegisterButton.FlatAppearance.BorderSize = 0;
+        RegisterButton.FlatStyle = FlatStyle.Flat;
+        RegisterButton.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+        RegisterButton.ForeColor = Color.Black;
+        RegisterButton.Location = new Point(205, 218);
+        RegisterButton.Name = "RegisterButton";
+        RegisterButton.Size = new Size(155, 38);
+        RegisterButton.TabIndex = 6;
+        RegisterButton.Text = "Регистрация";
+        RegisterButton.UseVisualStyleBackColor = false;
+        RegisterButton.Click += RegisterButton_Click;
         // 
         // GuestButton
         // 
         GuestButton.BackColor = Color.FromArgb(108, 117, 125);
+        GuestButton.FlatAppearance.BorderColor = Color.FromArgb(108, 117, 125);
+        GuestButton.FlatAppearance.BorderSize = 0;
         GuestButton.FlatStyle = FlatStyle.Flat;
-        GuestButton.Font = new Font("Segoe UI", 10F);
-        GuestButton.ForeColor = Color.White;
+        GuestButton.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        GuestButton.ForeColor = Color.Black;
         GuestButton.Location = new Point(40, 270);
         GuestButton.Name = "GuestButton";
         GuestButton.Size = new Size(320, 35);
         GuestButton.TabIndex = 7;
         GuestButton.Text = "Войти как гость (Демо-режим)";
         GuestButton.UseVisualStyleBackColor = false;
-        GuestButton.Click += btnGuest_Click;
+        GuestButton.Click += GuestButton_Click;
         // 
         // LoginForm
         // 
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = Color.White;
+        BackColor = Color.FromArgb(0, 160, 138);
         ClientSize = new Size(400, 335);
         Controls.Add(GuestButton);
-        Controls.Add(this.RegisterButton);
+        Controls.Add(RegisterButton);
         Controls.Add(LoginButton);
         Controls.Add(PasswordTextBox);
         Controls.Add(PasswordLabel);

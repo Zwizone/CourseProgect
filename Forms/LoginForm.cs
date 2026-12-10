@@ -1,10 +1,8 @@
 ﻿using HabitTracker.Services;
+using System.Runtime.InteropServices;
 
 namespace HabitTracker.Forms;
 
-/// <summary>
-/// Форма авторизации, регистрации и входа в гостевой режим.
-/// </summary>
 public partial class LoginForm : Form
 {
     private readonly AuthService _authService = new();
@@ -13,15 +11,11 @@ public partial class LoginForm : Form
     {
         InitializeComponent();
 
-        // Настраиваем поведение полей и кнопок по умолчанию
         PasswordTextBox.UseSystemPasswordChar = true;
-        this.AcceptButton = LoginButton; // Вход по нажатию Enter
+        this.AcceptButton = LoginButton;
     }
 
-    /// <summary>
-    /// Обработчик кнопки "Войти".
-    /// </summary>
-    private async void btnLogin_Click(object sender, EventArgs e)
+    private async void LoginButton_Click(object sender, EventArgs e)
     {
         SetControlsEnabled(false);
 
@@ -43,10 +37,7 @@ public partial class LoginForm : Form
         }
     }
 
-    /// <summary>
-    /// Обработчик кнопки "Регистрация".
-    /// </summary>
-    private async void btnRegister_Click(object sender, EventArgs e)
+    private async void RegisterButton_Click(object sender, EventArgs e)
     {
         SetControlsEnabled(false);
 
@@ -70,25 +61,17 @@ public partial class LoginForm : Form
         }
     }
 
-    /// <summary>
-    /// Обработчик кнопки "Войти как гость" (демо-режим без записи в БД).
-    /// </summary>
-    private void btnGuest_Click(object sender, EventArgs e)
+    private void GuestButton_Click(object sender, EventArgs e)
     {
         _authService.LoginAsGuest();
         OpenMainForm();
     }
 
-    /// <summary>
-    /// Открывает главную форму и скрывает окно авторизации.
-    /// При закрытии MainForm (например, по кнопке "Выйти из аккаунта") снова показывает LoginForm.
-    /// </summary>
     private void OpenMainForm()
     {
         var mainForm = new MainForm();
         mainForm.FormClosed += (_, _) =>
         {
-            // Если пользователь просто вышел из аккаунта — возвращаем форму входа
             if (SessionManager.CurrentUser is null)
             {
                 PasswordTextBox.Clear();
@@ -96,7 +79,6 @@ public partial class LoginForm : Form
             }
             else
             {
-                // Если закрыли само приложение крестиком — завершаем процесс
                 Application.Exit();
             }
         };
@@ -105,9 +87,6 @@ public partial class LoginForm : Form
         mainForm.Show();
     }
 
-    /// <summary>
-    /// Блокирует или разблокирует элементы формы на время асинхронного запроса к БД.
-    /// </summary>
     private void SetControlsEnabled(bool isEnabled)
     {
         LoginTextBox.Enabled = isEnabled;
@@ -116,5 +95,37 @@ public partial class LoginForm : Form
         RegisterButton.Enabled = isEnabled;
         GuestButton.Enabled = isEnabled;
         Cursor = isEnabled ? Cursors.Default : Cursors.WaitCursor;
+    }
+    private const int WM_NCCALCSIZE = 0x0083;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT
+    {
+        public int Left, Top, Right, Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NCCALCSIZE_PARAMS
+    {
+        public RECT rgrc0, rgrc1, rgrc2;
+        public IntPtr lppos;
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == WM_NCCALCSIZE && m.WParam != IntPtr.Zero)
+        {
+            var nccsp = (NCCALCSIZE_PARAMS)Marshal.PtrToStructure(m.LParam, typeof(NCCALCSIZE_PARAMS));
+
+            // Оставляем только верхний отступ (заголовок окна),
+            // а левую, правую и нижнюю границы не сдвигаем
+            nccsp.rgrc0.Top += SystemInformation.CaptionHeight + SystemInformation.FrameBorderSize.Height;
+
+            Marshal.StructureToPtr(nccsp, m.LParam, false);
+            m.Result = IntPtr.Zero;
+            return;
+        }
+
+        base.WndProc(ref m);
     }
 }
